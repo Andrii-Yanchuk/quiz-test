@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Quiz {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  questions   Question[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id           Int              @id @default(autoincrement())
+  quizId       Int              @map("quiz_id")
+  questionText String           @map("question_text")
+  questionType QuestionType     @map("question_type")
+  correctAnswer String?         @map("correct_answer")
+  orderIndex   Int              @default(0) @map("order_index")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  quiz         Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options      QuestionOption[]
+
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         Int      @id @default(autoincrement())
+  questionId Int      @map("question_id")
+  optionText String   @map("option_text")
+  isCorrect  Boolean  @default(false) @map("is_correct")
+  orderIndex Int      @default(0) @map("order_index")
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("question_options")
+}
+
+enum QuestionType {
+  boolean
+  input
+  checkbox
+
+  @@map("question_type")
+}
